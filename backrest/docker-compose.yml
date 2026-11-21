@@ -13,6 +13,7 @@ services:
       - /opt/appdata/backrest/tmp:/tmp
       # What to back up (read-only)
       - /opt/appdata:/userdata/appdata:ro
+      - /mnt/storage/immich:/userdata/immich:ro
       - type: bind
         source: /mnt/backup
         target: /repos
