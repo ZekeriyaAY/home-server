@@ -7,6 +7,8 @@ services:
     restart: unless-stopped
     ports:
       - 2283:2283
+    devices:
+      - /dev/dri:/dev/dri
     volumes:
       # Originals on the HDD; thumbnails and transcoded videos on the SSD
       - /mnt/storage/immich:/data
