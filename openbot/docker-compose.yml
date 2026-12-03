@@ -1,0 +1,23 @@
+services:
+  openbot:
+    image: ghcr.io/nightly-labs/openbot:latest
+    container_name: openbot
+    restart: unless-stopped
+    security_opt:
+      - seccomp=./seccomp.json
+      - no-new-privileges:true
+    shm_size: 1g
+    stop_grace_period: 60s
+    volumes:
+      - /opt/appdata/openbot:/data   # chown 1000:1000 before first start
+    environment:
+      TZ: Europe/Istanbul
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: "2.0"
+
+networks:
+  default:
+    name: openbot_network
