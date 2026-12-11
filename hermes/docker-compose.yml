@@ -14,8 +14,8 @@ services:
     deploy:
       resources:
         limits:
-          memory: 8G
-          cpus: "6.0"
+          memory: 4G
+          cpus: "2.0"
 
 networks:
   default:
