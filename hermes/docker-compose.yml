@@ -3,14 +3,13 @@ services:
     image: nousresearch/hermes-agent:latest
     container_name: hermes
     restart: unless-stopped
+    shm_size: 1gb
     ports:
-      - "8642:8642"   # gateway API
-      - "9119:9119"   # dashboard (only reached when HERMES_DASHBOARD=1)
+      - "9120:9120"   # webapp (enable in config.yaml)
     volumes:
       - /opt/appdata/hermes:/opt/data
     environment:
-      - HERMES_DASHBOARD=1
-      - HERMES_DASHBOARD_INSECURE=1
+      - TZ=Europe/Istanbul
     command: gateway run
     deploy:
       resources:
