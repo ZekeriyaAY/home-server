@@ -6,7 +6,6 @@ services:
     security_opt:
       - seccomp=./seccomp.json
       - no-new-privileges:true
-      - apparmor=unconfined
     shm_size: 1g
     stop_grace_period: 60s
     volumes:

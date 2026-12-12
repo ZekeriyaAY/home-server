@@ -1010,11 +1010,6 @@
       "names": ["clone", "unshare"],
       "action": "SCMP_ACT_ALLOW",
       "comment": "OpenBot: the Electron sandbox makes user, PID and network namespaces."
-    },
-    {
-      "names": ["mount", "umount", "umount2", "pivot_root"],
-      "action": "SCMP_ACT_ALLOW",
-      "comment": "bwrap sandbox: mount namespace setup inside user namespaces"
     }
   ]
 }
