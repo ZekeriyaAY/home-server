@@ -14,6 +14,7 @@ services:
       - BASIC_MEMORY_INDEX_CHANGES=true
       - BASIC_MEMORY_INDEX_DELAY=1000
       - BASIC_MEMORY_LOG_LEVEL=INFO
+      - BASIC_MEMORY_PERMALINKS_INCLUDE_PROJECT=false
     # No auth on the MCP endpoint: reachable only from openbot_network, no host port.
     command: basic-memory mcp --transport streamable-http --host 0.0.0.0 --port 8000
     deploy:
