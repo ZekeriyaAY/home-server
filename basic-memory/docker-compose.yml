@@ -7,17 +7,15 @@ services:
       - default
       - openbot_network
     volumes:
-      - /opt/appdata/mind-palace:/app/data/mind-palace          # vault, chown 1000:1000 before first start
+      - /opt/appdata/mind-palace:/app/data/basic-memory         # vault (default "main" project), chown 1000:1000 before first start
       - /opt/appdata/basic-memory:/home/appuser/.basic-memory   # config + index db, chown 1000:1000 before first start
     environment:
       - TZ=Europe/Istanbul
-      - 'BASIC_MEMORY_PROJECTS={"mind-palace":{"path":"/app/data/mind-palace"}}'
-      - BASIC_MEMORY_DEFAULT_PROJECT=mind-palace
       - BASIC_MEMORY_INDEX_CHANGES=true
       - BASIC_MEMORY_INDEX_DELAY=1000
       - BASIC_MEMORY_LOG_LEVEL=INFO
     # No auth on the MCP endpoint: reachable only from openbot_network, no host port.
-    command: basic-memory mcp --transport streamable-http --host 0.0.0.0 --port 8000 --project mind-palace
+    command: basic-memory mcp --transport streamable-http --host 0.0.0.0 --port 8000
     deploy:
       resources:
         limits:
