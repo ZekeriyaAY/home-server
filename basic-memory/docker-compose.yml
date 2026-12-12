@@ -30,7 +30,6 @@ services:
     user: "1000:1000"
     volumes:
       - /opt/appdata/mind-palace:/vault
-      - ./vault-sync.sh:/vault-sync.sh:ro
       - /home/zay/.ssh/mind-palace:/ssh/id_ed25519:ro      # deploy key with write access
       - /home/zay/.ssh/known_hosts:/ssh/known_hosts:ro
       - /etc/passwd:/etc/passwd:ro                         # ssh needs a user entry for uid 1000
@@ -39,7 +38,26 @@ services:
       - HOME=/tmp
       - GIT_SSH_COMMAND=ssh -i /ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/ssh/known_hosts
       - SYNC_INTERVAL=300   # seconds
-    entrypoint: ["/bin/sh", "/vault-sync.sh"]
+    # Commits local changes, rebases on the remote, pushes. Script is inline: Portainer Git stacks can't bind-mount repo files.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cd /vault || exit 1
+        git config --global url."git@github.com:".insteadOf "github-mind-palace:"
+        echo "$$(date '+%F %T') vault-sync started, interval $${SYNC_INTERVAL}s"
+        while true; do
+          if [ -n "$$(git status --porcelain)" ]; then
+            git add -A
+            git commit -q -m "Vault sync $$(date '+%Y-%m-%d %H:%M')"
+          fi
+          if git pull -q --rebase origin main; then
+            git push -q origin main || echo "$$(date '+%F %T') push failed"
+          else
+            echo "$$(date '+%F %T') pull failed; resolve manually in /opt/appdata/mind-palace"
+            git rebase --abort 2>/dev/null
+          fi
+          sleep "$${SYNC_INTERVAL}"
+        done
 
 networks:
   default:
