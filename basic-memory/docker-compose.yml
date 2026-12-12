@@ -33,9 +33,8 @@ services:
       - /home/zay/.ssh/mind-palace:/ssh/id_ed25519:ro      # deploy key with write access
       - /home/zay/.ssh/known_hosts:/ssh/known_hosts:ro
       - /etc/passwd:/etc/passwd:ro                         # ssh needs a user entry for uid 1000
-      - /etc/localtime:/etc/localtime:ro                   # image has no tzdata, TZ alone is ignored
+      - /etc/localtime:/etc/localtime:ro                   # image has no tzdata; TZ unset so musl reads this
     environment:
-      - TZ=Europe/Istanbul
       - HOME=/tmp
       - GIT_SSH_COMMAND=ssh -i /ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/ssh/known_hosts
       - SYNC_INTERVAL=300   # seconds
