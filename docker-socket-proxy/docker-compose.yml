@@ -1,0 +1,31 @@
+services:
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: docker-socket-proxy
+    restart: unless-stopped
+    networks:
+      - default
+      - openbot_network
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      TZ: Europe/Istanbul
+      # Read-only: everything not listed here stays denied (image default)
+      CONTAINERS: 1  # also allows reading container logs
+      INFO: 1
+      IMAGES: 1
+      NETWORKS: 1
+      VOLUMES: 1
+      SYSTEM: 0
+      POST: 0  # no start/stop/exec/create
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.5"
+
+networks:
+  default:
+    name: docker-socket-proxy_network
+  openbot_network:
+    external: true
