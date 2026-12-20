@@ -1,0 +1,50 @@
+services:
+  basic-memory-proxy:
+    image: nginx:alpine
+    container_name: basic-memory-proxy
+    restart: unless-stopped
+    networks:
+      - basic-memory_network
+    ports:
+      - "8765:80"
+    environment:
+      - TZ=Europe/Istanbul
+    # basic-memory's MCP endpoint has no auth, so its port is never published directly
+    # (Docker port publishing can't filter by source IP). This proxy publishes one port
+    # and only lets the desktop (192.168.1.5) through; everyone else gets 403.
+    # Desktop: claude mcp add --transport http basic-memory http://<server-lan-ip>:8765/mcp
+    # Config is inline: Portainer Git stacks can't bind-mount repo files.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/nginx/conf.d/default.conf <<'EOF'
+        resolver 127.0.0.11 valid=30s ipv6=off;
+        server {
+            listen 80;
+            server_tokens off;
+            allow 192.168.1.5;
+            deny all;
+            client_max_body_size 10m;
+            location / {
+                set $$upstream http://basic-memory:8000;
+                proxy_pass $$upstream;
+                proxy_http_version 1.1;
+                proxy_set_header Host basic-memory:8000;
+                proxy_set_header Connection "";
+                proxy_buffering off;
+                proxy_cache off;
+                proxy_read_timeout 1h;
+                proxy_send_timeout 1h;
+            }
+        }
+        EOF
+        exec nginx -g 'daemon off;'
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+          cpus: "0.25"
+
+networks:
+  basic-memory_network:
+    external: true
